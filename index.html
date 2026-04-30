@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIツール診断 | デザイナー目線で挙げてみた</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Noto Sans JP', sans-serif;
+  background: #F7F5F0;
+  color: #1a1a1a;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: 560px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.header-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #E8704A;
+  margin-bottom: 0.75rem;
+}
+
+.header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+
+.header p {
+  font-size: 14px;
+  color: #888;
+  line-height: 1.7;
+}
+
+.card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.06);
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 2rem;
+}
+
+.prog-dot {
+  height: 4px;
+  flex: 1;
+  border-radius: 99px;
+  background: #E8E6E0;
+  transition: background 0.3s;
+}
+
+.prog-dot.active { background: #E8704A; }
+.prog-dot.done { background: #1a1a1a; }
+
+.q-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #E8704A;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.q-text {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-btn {
+  background: #F7F5F0;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.choice-btn:hover {
+  background: #fff;
+  border-color: #E8704A;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(232,112,74,0.12);
+}
+
+.choice-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1a1a1a;
+  display: block;
+  margin-bottom: 3px;
+}
+
+.choice-sub {
+  font-size: 12px;
+  color: #888;
+}
+
+.back-btn {
+  font-size: 13px;
+  color: #888;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: color 0.15s;
+}
+
+.back-btn:hover { color: #1a1a1a; }
+
+.result-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: #FFF0EB;
+  color: #E8704A;
+  margin-bottom: 1rem;
+}
+
+.result-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 0.75rem;
+  line-height: 1.4;
+}
+
+.result-desc {
+  font-size: 14px;
+  color: #555;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+}
+
+.tools-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #888;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+}
+
+.tools-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+}
+
+.tool-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 99px;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.detail-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #888;
+  text-transform: uppercase;
+  border-top: 1px solid #F0EDE8;
+  padding-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tool-detail {
+  padding: 1rem 0;
+  border-bottom: 1px solid #F0EDE8;
+}
+
+.tool-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 5px;
+}
+
+.tool-desc {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.7;
+  margin-bottom: 8px;
+}
+
+.tool-link {
+  font-size: 12px;
+  color: #E8704A;
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.tool-link:hover { text-decoration: underline; }
+
+.note {
+  font-size: 12px;
+  color: #999;
+  line-height: 1.7;
+  background: #F7F5F0;
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1.25rem 0;
+}
+
+.restart-btn {
+  font-size: 13px;
+  color: #888;
+  background: none;
+  border: 1.5px solid #E8E6E0;
+  border-radius: 99px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.restart-btn:hover {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
+.footer {
+  text-align: center;
+  margin-top: 2rem;
+  font-size: 12px;
+  color: #bbb;
+}
+
+.footer a {
+  color: #E8704A;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .card { padding: 1.5rem; }
+  .header h1 { font-size: 20px; }
+  .q-text { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <span class="header-tag">#AI研究</span>
+    <h1>AIツール診断</h1>
+    <p>3つの質問で、今のあなたに合うAIを見つけます。<br>デザイナー目線でまとめた、実務で使えるツール診断です。</p>
+  </div>
+
+  <div class="card">
+    <div id="quiz-section">
+      <div class="progress" id="progress">
+        <div class="prog-dot active" id="d0"></div>
+        <div class="prog-dot" id="d1"></div>
+        <div class="prog-dot" id="d2"></div>
+      </div>
+      <div id="q-area"></div>
+    </div>
+    <div id="result-section" style="display:none;"></div>
+  </div>
+
+  <div class="footer">
+    <p>by Graph 310°</p>
+  </div>
+</div>
+
+<script>
+const toolInfo = {
+  "Figma AI": { desc: "すでにFigmaを使っているなら、これが一番しっくりくる選択肢。自分のデザインシステムの中で生成できるので、他のツールで作ったものをわざわざ移す手間がない。レイヤー名の自動リネームも地味に便利で、ファイル管理がすっきりします。", url: "https://figma.com/ai/" },
+  "Google Stitch": { desc: "アイデアをとにかく形にしたい最初のフェーズで特に力を発揮します。手書きのラフや参考サイトのスクショを放り込むだけで、Figmaに書き出せるUIに変換してくれる。しかも無料。まず試してみるハードルが低いのも魅力です。", url: "https://stitch.withgoogle.com/" },
+  "Relume AI": { desc: "「白紙からFigmaを作る」時間をなくしたい時に使えます。プロンプトからサイトマップとワイヤーフレームを生成してくれて、そのままFigmaやWebflowで使えるデータとして出力される。骨組みはAIに作らせて、自分はUXの磨き込みに集中する使い方がしやすいです。", url: "https://relume.io/" },
+  "UX Pilot": { desc: "見た目より「設計」を重視したい人向け。情報設計やユーザーフローの段階からAIがサポートしてくれるので、ワイヤーフレームを作りながら構造を整理していくような使い方に向いています。Figmaプラグインとしての完成度が高く、デザインシステムと組み合わせて使いやすいです。", url: "https://uxpilot.ai/" },
+  "Anima": { desc: "Figmaで作り込んだデザインを、アニメーションやホバー状態まで含めてそのままコードに変換したい人向け。LPなど見た目のクオリティが重要な案件に向いています。ただ、複雑なデザインになるほどコードが綺麗にならないこともあるので、過度な期待は禁物かも。", url: "https://www.animaapp.com/" },
+  "Locofy": { desc: "エンジニアが使いやすいコードを丁寧に出力することを重視したツール。大規模なSaaSや管理画面など、長く運用されるプロダクトに向いています。GitHubと連携していて、FigmaのデザインをUpdateするとコード側にプルリクエストが飛ぶような動きもできます。", url: "https://www.locofy.ai/" },
+  "v0": { desc: "画面全体を作るより、パーツ単位で精度を上げたい時に向いています。生成されるコードがクリーンで、エンジニアがそのまま使えるレベル。Figmaで作ったデザインをコンポーネントとして渡したい時に使いやすく、Vercelへのデプロイもすぐできます。", url: "https://v0.app/" },
+  "Bolt": { desc: "見た目だけじゃなくて、ログイン機能やデータ連携まで含めた「実際に触れるプロトタイプ」をブラウザ上で作れます。PMやクライアントに動くものを早く見せたい時に特に強い。デザイナーの枠を超えて、MVPを一人で作り上げられるかもしれない一本です。", url: "https://bolt.new/" },
+  "Claude Design × Claude Code": { desc: "Claude Designでプロトタイプを作って、そのままClaude Codeに渡すと実装の初稿まで作れる。デザインの意図を維持したままコードに変換してくれるので、エンジニアへの説明コストが減るのが大きい。「デザインはできるけど実装は丸投げ」という状況が変わるかもしれない組み合わせです。", url: "https://claude.ai/" },
+  "Webflow AI": { desc: "「作って終わり」じゃなくて、納品後にクライアントが自分でコンテンツを更新できる仕組みまで込みで設計できるのが強み。サイトマップ構築やレスポンシブ対応の下準備はAIに任せて、デザイナーはブランドの核心部分に集中できます。", url: "https://webflow.com/ai" },
+  "Framer AI": { desc: "Figmaで作ったデザインをそのまま持ち込んで、公開まで完結できます。変数もそのまま同期できるので、デザインと実装のズレが起きにくい。「デザインはできたけど実装が面倒」な小〜中規模の案件をこれ一本で仕上げたい時に向いています。", url: "https://www.framer.com/" },
+  "Lovable": { desc: "マイページや予約機能など「動く仕組み」が必要な時に向いています。データベースや認証機能まで含めたフルスタックなプロダクトをAIとの会話だけで作れる。「エンジニアを呼ぶほどではないけど、高機能なものを作りたい」というクライアントの要望に、デザイナー一人で応えられるかもしれない一本です。", url: "https://lovable.dev/" },
+  "Recraft": { desc: "ロゴやアイコン、UI素材をベクターデータで生成できるのが強み。Figmaプラグインと連携していて、生成したSVGをそのままFigmaに組み込める。アイコン探しの時間をなくしたい時に重宝しそうです。", url: "https://www.recraft.ai/" },
+  "Midjourney": { desc: "ビジュアルのクオリティと世界観の再現力が群を抜いています。「それっぽさ」の完成度が一番高いので、雰囲気やイメージを確認したい時に使いやすい。逆に言うと、違和感がどこに出るかも分かりやすいです。", url: "https://www.midjourney.com/" },
+  "Adobe Firefly": { desc: "クライアントワークで一番安心して使えるツール。Adobe Stockの画像で学習しているので著作権まわりのリスクが低く、IllustratorやPhotoshopとそのまま連携できる。「生成AI、著作権大丈夫？」という不安に答えられるのも強みです。", url: "https://firefly.adobe.com/" },
+  "Notion AI": { desc: "プロジェクトの情報を一箇所に集約して、AIが整理してくれる。仕様書、進行管理、リサーチ結果をNotionにまとめておけば、要件定義や思考整理の土台として機能します。UI/UXの仕事に入る前の「下準備」を楽にしてくれる感じです。", url: "https://www.notion.com/ja-jp/product/ai" },
+  "Maze": { desc: "プロトタイプを読み込ませると、ユーザーが迷いそうな箇所をAIが予測してテスト設問を自動生成してくれます。テスト結果から改善の優先順位もまとめてくれるので、「勘じゃなくてデータで提案できる」状態になれます。", url: "https://maze.co/" },
+  "Looppanel": { desc: "クライアントとの打ち合わせやユーザーインタビューの録音から、重要な発言を自動でピックアップしてくれます。数時間分の会話を短時間で振り返れるので、ヒアリングの漏れを減らせます。", url: "https://www.looppanel.com/" },
+  "Gamma": { desc: "プレゼン資料やLP的なドキュメントをさっと作りたい時に強い。クライアントへの提案フェーズで使いやすく、デザインの骨格を素早く見せるための資料作成に向いています。", url: "https://gamma.app/" },
+  "Canva": { desc: "クライアントが自分で素材を作ったり修正したりする場面で渡しやすい。納品後の運用まで考えると使える場面があります。", url: "https://www.canva.com/" }
+};
+
+const questions = [
+  { label: "Q1 / 3", text: "AIにどこまで任せたい？", choices: [
+    { label: "叩き台まで作ってほしい", sub: "方向性を出してもらって、自分で磨く", val: "draft" },
+    { label: "補助してくれればいい", sub: "あくまで自分が主役、AIはサポート役", val: "assist" },
+    { label: "できるだけ全部任せたい", sub: "スピード優先、まず動くものを見たい", val: "full" }
+  ]},
+  { label: "Q2 / 3", text: "今一番詰まってるのはどこ？", choices: [
+    { label: "ゼロから構成を考えること", sub: "白紙のキャンバスが一番億劫", val: "zero" },
+    { label: "デザインをコードに落とすこと", sub: "Figmaは作れるが実装が面倒", val: "code" },
+    { label: "素材探しや周辺作業", sub: "アイコン・リサーチ・資料作成に時間がかかる", val: "assets" },
+    { label: "クライアントへの説明・提案", sub: "動くもので見せたい、根拠がほしい", val: "pitch" }
+  ]},
+  { label: "Q3 / 3", text: "アウトプットの最終形は？", choices: [
+    { label: "Figmaのデータ", sub: "エンジニアに渡す、または自分で仕上げる", val: "figma" },
+    { label: "動くプロトタイプ", sub: "クリックして触れるものを見せたい", val: "proto" },
+    { label: "公開できるWebサイト", sub: "そのまま納品・運用できる状態", val: "web" }
+  ]}
+];
+
+const results = {
+  "draft-zero-figma": { tag: "叩き台×構成×Figma", title: "整理整頓・構成スタート型", desc: "アイデアをすぐ形にして、Figmaで磨いていくスタイル。ゼロから考える時間を短縮しながら、最終的な品質は自分でコントロールしたい人向けです。", tools: ["Google Stitch", "Relume AI", "Figma AI"] },
+  "draft-code-figma": { tag: "叩き台×コード×Figma", title: "Figmaで設計、コードに橋渡し型", desc: "デザインはFigmaで作り込んで、コードへの変換をAIに任せるスタイル。エンジニアへの説明コストを減らしながら、デザインの意図を保ちたい人向けです。", tools: ["Anima", "Locofy", "v0"] },
+  "draft-assets-figma": { tag: "叩き台×素材×Figma", title: "素材自給自足×Figmaで仕上げ型", desc: "素材やアイコン探しの手間をなくして、Figmaでの作業に集中したいスタイル。周辺作業の時短で、デザインそのものに使う時間を増やせます。", tools: ["Recraft", "Figma AI", "Notion AI"] },
+  "draft-pitch-figma": { tag: "叩き台×提案×Figma", title: "データで根拠を作る提案型", desc: "感覚だけじゃなくデータで提案できる状態を作りたいスタイル。「なぜこのデザインか」を説明できると、クライアントとの信頼関係が変わります。", tools: ["Maze", "UX Pilot", "Figma AI"] },
+  "draft-zero-proto": { tag: "叩き台×構成×プロトタイプ", title: "ゼロから爆速プロトタイプ型", desc: "構成を考えながら、すぐ動くものを作って確認したいスタイル。会議で「これです」と見せられるものを、会議前に作れるようになります。", tools: ["Google Stitch", "v0", "Bolt"] },
+  "draft-code-proto": { tag: "叩き台×コード×プロトタイプ", title: "デザイン→実装ハイブリッド型", desc: "Figmaで作ったものをそのまま動く形にして検証したいスタイル。デザイナーの枠を少し超えて、実装まで踏み込める人向けです。", tools: ["Claude Design × Claude Code", "v0", "Bolt"] },
+  "draft-assets-proto": { tag: "叩き台×素材×プロトタイプ", title: "素材生成×プロトタイプ検証型", desc: "素材を素早く揃えながら、動くプロトタイプで検証していくスタイル。制作スピードを上げながら、体感での確認を大切にしたい人向けです。", tools: ["Recraft", "Bolt", "Maze"] },
+  "draft-pitch-proto": { tag: "叩き台×提案×プロトタイプ", title: "動くもので説得する提案型", desc: "「触ってもらえれば分かる」タイプの提案スタイル。動くプロトタイプをクライアントに渡して、フィードバックをもらいながら進めたい人向けです。", tools: ["Bolt", "Lovable", "Maze"] },
+  "draft-zero-web": { tag: "叩き台×構成×Web公開", title: "構成からWeb納品まで一気通貫型", desc: "サイト構成を考えながら、そのまま公開まで持っていきたいスタイル。クライアントが自分で運用できる仕組みまで込みで設計したい人向けです。", tools: ["Relume AI", "Webflow AI", "Framer AI"] },
+  "draft-code-web": { tag: "叩き台×コード×Web公開", title: "Figmaから公開まで完結型", desc: "Figmaで作ったデザインをそのままWeb公開まで持っていきたいスタイル。実装の手間を減らしながら、デザインの品質を保ちたい人向けです。", tools: ["Framer AI", "Webflow AI", "Anima"] },
+  "draft-assets-web": { tag: "叩き台×素材×Web公開", title: "素材自給自足×Web公開型", desc: "素材を自分で作りながら、Webサイトとして公開まで完結させたいスタイル。デザイン〜公開を一人でこなしたい人向けです。", tools: ["Recraft", "Framer AI", "Canva"] },
+  "draft-pitch-web": { tag: "叩き台×提案×Web公開", title: "本番さながらの提案×公開型", desc: "実際に公開できるクオリティのものを提案段階から見せるスタイル。クライアントの「これでいきます」を早く引き出したい人向けです。", tools: ["Webflow AI", "Framer AI", "Lovable"] },
+  "assist-zero-figma": { tag: "補助×構成×Figma", title: "自分主体×AIで構成補助型", desc: "構成は自分で考えたいけど、ゼロから始める苦労は減らしたいスタイル。AIに骨格を出してもらって、そこから自分のデザインを重ねていく人向けです。", tools: ["Figma AI", "UX Pilot", "Relume AI"] },
+  "assist-code-figma": { tag: "補助×コード×Figma", title: "Figma職人×コード補助型", desc: "Figmaでのデザインは自分でやりきって、コードへの変換だけ補助してほしいスタイル。エンジニアとの連携が密な現場に向いています。", tools: ["Locofy", "Anima", "v0"] },
+  "assist-assets-figma": { tag: "補助×素材×Figma", title: "デザイン集中×周辺だけAI型", desc: "デザインの核心は自分でやりたいけど、素材探しやドキュメント整理はAIに任せたいスタイル。本業に集中するための時短として使いたい人向けです。", tools: ["Recraft", "Notion AI", "Figma AI"] },
+  "assist-pitch-figma": { tag: "補助×提案×Figma", title: "自分の判断×データ補強型", desc: "提案の方向性は自分で決めて、根拠となるデータをAIに補助してもらうスタイル。感覚とデータを組み合わせて説得力を上げたい人向けです。", tools: ["Maze", "Looppanel", "Notion AI"] },
+  "assist-zero-proto": { tag: "補助×構成×プロトタイプ", title: "自分で考えて、動くもので確認型", desc: "構成は自分で考えながら、動くものとして確認したいスタイル。自分の体感で「違う」「これだ」を見つけていく人向けです。", tools: ["Figma AI", "v0", "Bolt"] },
+  "assist-code-proto": { tag: "補助×コード×プロトタイプ", title: "Figma起点×プロトタイプ検証型", desc: "Figmaで作ったものをプロトタイプとして動かして確認するスタイル。実装はAIに任せながら、デザインの判断は自分でするバランス型です。", tools: ["v0", "Claude Design × Claude Code", "Anima"] },
+  "assist-assets-proto": { tag: "補助×素材×プロトタイプ", title: "素材時短×自分でプロトタイプ型", desc: "素材周りをAIに任せて、プロトタイプは自分で作って検証したいスタイル。デザインの判断軸を持ちながら、スピードも上げたい人向けです。", tools: ["Recraft", "Figma AI", "Bolt"] },
+  "assist-pitch-proto": { tag: "補助×提案×プロトタイプ", title: "動くもの×データで提案型", desc: "動くプロトタイプとデータの両方で提案を強化したいスタイル。「触れる」と「根拠がある」を組み合わせて、クライアントの納得を引き出したい人向けです。", tools: ["Maze", "Bolt", "Looppanel"] },
+  "assist-zero-web": { tag: "補助×構成×Web公開", title: "自分で設計×AIで公開加速型", desc: "サイト構成は自分で考えて、実装と公開だけAIに任せたいスタイル。デザインの決定権を持ちながら、公開までの手間を減らしたい人向けです。", tools: ["Relume AI", "Framer AI", "Webflow AI"] },
+  "assist-code-web": { tag: "補助×コード×Web公開", title: "Figma完成形×Web公開補助型", desc: "Figmaで完成させたものをそのままWebに持っていきたいスタイル。デザインの品質にこだわりながら、公開までの工程を効率化したい人向けです。", tools: ["Framer AI", "Webflow AI", "Locofy"] },
+  "assist-assets-web": { tag: "補助×素材×Web公開", title: "素材補助×自分でWeb構築型", desc: "素材周りをAIに任せて、サイト構築と公開は自分でやりたいスタイル。デザインの主導権を持ちながら、周辺作業だけ効率化したい人向けです。", tools: ["Recraft", "Webflow AI", "Notion AI"] },
+  "assist-pitch-web": { tag: "補助×提案×Web公開", title: "本番サイト×データ提案型", desc: "実際に公開できるものをデータで補強して提案するスタイル。クライアントへの説得力を最大化しながら、納品まで一気に進めたい人向けです。", tools: ["Maze", "Webflow AI", "Framer AI"] },
+  "full-zero-figma": { tag: "全部任せ×構成×Figma", title: "AIフル活用×Figma取り込み型", desc: "構成からFigmaデータまで、AIにできるだけ作ってもらうスタイル。自分は判断と修正に集中して、制作スピードを最大化したい人向けです。", tools: ["Google Stitch", "Relume AI", "Figma AI"] },
+  "full-code-figma": { tag: "全部任せ×コード×Figma", title: "AI生成→Figmaで整える型", desc: "AIに生成してもらったものをFigmaで整えていくスタイル。叩き台の精度より、スピードを優先したい人向けです。", tools: ["Claude Design × Claude Code", "v0", "Figma AI"] },
+  "full-assets-figma": { tag: "全部任せ×素材×Figma", title: "素材もデザインもAI任せ型", desc: "素材からデザインの骨格まで、できるだけAIに作らせてFigmaで仕上げるスタイル。効率を最優先にしながら、最終品質は自分で保つ人向けです。", tools: ["Recraft", "Google Stitch", "Figma AI"] },
+  "full-pitch-figma": { tag: "全部任せ×提案×Figma", title: "AI生成×提案加速型", desc: "提案資料もデータもAIに任せて、自分は意思決定に集中するスタイル。クライアントへのプレゼンを素早く準備したい人向けです。", tools: ["Gamma", "Maze", "Figma AI"] },
+  "full-zero-proto": { tag: "全部任せ×構成×プロトタイプ", title: "ゼロから動くものまで全部AI型", desc: "構成からプロトタイプまで、AIにフル生成してもらうスタイル。とにかくスピードを優先して、まず形にすることを重視する人向けです。", tools: ["Bolt", "Lovable", "Google Stitch"] },
+  "full-code-proto": { tag: "全部任せ×コード×プロトタイプ", title: "AI完全生成×プロトタイプ型", desc: "デザインから実装まで、AIにできるだけ任せて動くものを作るスタイル。エンジニアリングの知識がなくても、高機能なプロトタイプを作れます。", tools: ["Claude Design × Claude Code", "Bolt", "v0"] },
+  "full-assets-proto": { tag: "全部任せ×素材×プロトタイプ", title: "素材生成×プロト爆速型", desc: "素材もプロトタイプもAI任せで、とにかく早く形にするスタイル。アイデアを素早く検証したい、スピード重視の人向けです。", tools: ["Recraft", "Bolt", "Google Stitch"] },
+  "full-pitch-proto": { tag: "全部任せ×提案×プロトタイプ", title: "AI全力×動く提案型", desc: "提案資料も動くプロトタイプもAIにフル生成してもらうスタイル。提案の準備時間を最小化して、クライアントとの議論に集中したい人向けです。", tools: ["Bolt", "Lovable", "Gamma"] },
+  "full-zero-web": { tag: "全部任せ×構成×Web公開", title: "ゼロからWeb公開まで全自動型", desc: "サイトの構成から公開まで、AIにできるだけ任せるスタイル。デザイナーの枠を超えて、一人でWebサービスを立ち上げたい人向けです。", tools: ["Lovable", "Webflow AI", "Framer AI"] },
+  "full-code-web": { tag: "全部任せ×コード×Web公開", title: "AI生成→そのまま公開型", desc: "コードからWebサイトまで、AIに一気に作ってもらうスタイル。実装の手間を限りなくゼロに近づけて、公開スピードを最大化したい人向けです。", tools: ["Claude Design × Claude Code", "Lovable", "Framer AI"] },
+  "full-assets-web": { tag: "全部任せ×素材×Web公開", title: "素材から公開まで全部AI型", desc: "素材生成からWebサイト公開まで、すべてAIに任せるスタイル。ひとりでビジネスを動かしながら、制作コストを最小化したい人向けです。", tools: ["Recraft", "Lovable", "Canva"] },
+  "full-pitch-web": { tag: "全部任せ×提案×Web公開", title: "提案即公開型", desc: "提案と同時に公開できるものを作るスタイル。「提案したらそのまま納品」という流れを作りたい、スピード最優先の人向けです。", tools: ["Webflow AI", "Lovable", "Gamma"] }
+};
+
+let answers = [];
+
+function showQuestion(idx) {
+  for (let i = 0; i < 3; i++) {
+    const dot = document.getElementById('d' + i);
+    dot.className = 'prog-dot' + (i === idx ? ' active' : i < idx ? ' done' : '');
+  }
+  const q = questions[idx];
+  let html = '';
+  if (idx > 0) html += '<button class="back-btn" onclick="goBack()">← 戻る</button>';
+  html += '<p class="q-label">' + q.label + '</p>';
+  html += '<p class="q-text">' + q.text + '</p>';
+  html += '<div class="choices">';
+  q.choices.forEach(c => {
+    html += '<button class="choice-btn" onclick="answer(\'' + c.val + '\')">';
+    html += '<span class="choice-label">' + c.label + '</span>';
+    html += '<span class="choice-sub">' + c.sub + '</span>';
+    html += '</button>';
+  });
+  html += '</div>';
+  document.getElementById('q-area').innerHTML = html;
+}
+
+function answer(val) {
+  answers.push(val);
+  if (answers.length < 3) {
+    showQuestion(answers.length);
+  } else {
+    showResult();
+  }
+}
+
+function goBack() {
+  answers.pop();
+  showQuestion(answers.length);
+}
+
+function showResult() {
+  document.getElementById('quiz-section').style.display = 'none';
+  const key = answers.join('-');
+  const r = results[key] || { tag: "バランス型", title: "マルチツール活用型", desc: "複数のツールを組み合わせながら、自分に合ったワークフローを探していくスタイルです。", tools: ["Figma AI", "Google Stitch", "Notion AI"] };
+
+  let pillsHtml = r.tools.map(name => '<span class="tool-pill">' + name + '</span>').join('');
+
+  let detailHtml = '';
+  r.tools.forEach(name => {
+    const t = toolInfo[name];
+    if (t) {
+      detailHtml += '<div class="tool-detail">';
+      detailHtml += '<p class="tool-name">' + name + '</p>';
+      detailHtml += '<p class="tool-desc">' + t.desc + '</p>';
+      detailHtml += '<a class="tool-link" href="' + t.url + '" target="_blank">' + t.url + '</a>';
+      detailHtml += '</div>';
+    }
+  });
+
+  let html = '<span class="result-tag">' + r.tag + '</span>';
+  html += '<p class="result-title">' + r.title + '</p>';
+  html += '<p class="result-desc">' + r.desc + '</p>';
+  html += '<p class="tools-label">おすすめのツール</p>';
+  html += '<div class="tools-pills">' + pillsHtml + '</div>';
+  html += '<p class="detail-label">詳細</p>';
+  html += detailHtml;
+  html += '<p class="note">AIがここまでやってくれますが、最終的な「ズレてるかどうか」の判断は、あなたの体感が頼りです。ツールはあくまで叩き台。違和感を拾いながら使っていきましょう。</p>';
+  html += '<button class="restart-btn" onclick="restart()">もう一度やり直す</button>';
+
+  document.getElementById('result-section').innerHTML = html;
+  document.getElementById('result-section').style.display = 'block';
+}
+
+function restart() {
+  answers = [];
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('quiz-section').style.display = 'block';
+  showQuestion(0);
+}
+
+showQuestion(0);
+</script>
+</body>
+</html>
